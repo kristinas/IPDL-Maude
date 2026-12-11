@@ -15,9 +15,6 @@ reaction-assumption flipInvariantXorFixed using x y :
     y : bool <- samp flip (()) ; return  xor( (x, y) ) 
     = samp flip(()) .
 
-expression-assumption %automatic xorIdemLeft using x y : 
-  (x : bool) (y : bool) |= xor( ( xor( (x, y) ) , y) ) = y .
-
 protocol real =
     new Ctxt : bool in
     new Key : bool in
