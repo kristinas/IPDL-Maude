@@ -13,7 +13,7 @@ distribution gen_key : unit -> key .
 distribution unif_ctxt : unit -> ctxt .
 
 approx-assumption cpa-dollar using m k keyN encN msgN :
- (fam msgN[bound q] :: msg) (fam encN[bound q]:: ctxt) ;
+ (fam msgN[bound q] :: msg) (fam encN[bound q] :: ctxt) ;
  fam msgN[bound q];
  no assumptions
  |=
