@@ -41,8 +41,6 @@ approx-assumption cpa using m k  :
 protocol-assumption enc-dec-correctness using m k c keyN encN decN inN :
  (chn keyN :: key) (chn encN :: ctxt) (chn decN :: msg) (chn inN :: msg) ; chn inN ; no assumptions
  |=
-  (keyN ::= samp gen_key (()) )
-   ||
    (encN ::= m : msg <- read inN ;
              k : key <- read keyN ;
              samp enc((m, k))
@@ -53,8 +51,6 @@ protocol-assumption enc-dec-correctness using m k c keyN encN decN inN :
              return dec((c, k))
    )
   =
-   (keyN ::= samp gen_key (()) )
-   ||
    (encN ::= m : msg <- read inN ;
              k : key <- read keyN ;
              samp enc((m, k))
@@ -184,7 +180,7 @@ absorb fam Send[bound n]
 
 compose fam Dec[bound n] with fam Enc[bound n] in group
 
-in the presence of chn Key rewrite group Dec[bound n] and Enc[bound n]
+rewrite group Dec[bound n] and Enc[bound n]
 to (family Dec[bound n] indices: i bounds: bound n
      ::= in : msg <- read In[i] ; return in
    )
@@ -195,7 +191,7 @@ to (family Dec[bound n] indices: i bounds: bound n
         samp enc ( (in, k) )
    )
 by induction on i bound B (
-    use assumption enc-dec-correctness on chn Key, chn Dec[B], chn Enc[B]
+    use assumption enc-dec-correctness on chn Dec[B], chn Enc[B]
 )
 
 decompose fam Dec[bound n] with fam Enc[bound n]
