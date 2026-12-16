@@ -11,9 +11,12 @@ function exp : msg * key -> msg .
 distribution unif_key : unit -> key .
 distribution unif_msg : unit -> msg .
 
-expression-assumption %automatic mulInv using x y : 
-   (x : msg) (y : msg) |= 
-   mul( (mul((x, y)), inv(y)) ) = x .
+expression-assumption %manual commute using k l : 
+   (k : key) (l : key) |= 
+    exp( (exp ( (g (()), l)) , k))
+    = 
+    exp( (exp ( (g (()), k)) , l))
+.    
 
 reaction-assumption sampExp using k : 
    emptyCCtxt ; emptyTCtxt ; nil |= 
@@ -21,13 +24,6 @@ reaction-assumption sampExp using k :
     = 
    samp unif_msg(()) 
      .
-
-expression-assumption %manual commute using k l : 
-   (k : key) (l : key) |= 
-    exp( (exp ( (g (()), l)) , k))
-    = 
-    exp( (exp ( (g (()), k)) , l))
-.    
 
 reaction-assumption mulFixedMsg using k m : 
    emptyCCtxt ; (m : msg) ; nil |= 
