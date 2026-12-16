@@ -11,17 +11,6 @@ function exp : msg * key -> msg .
 distribution unif_key : unit -> key .
 distribution unif_msg : unit -> msg .
 
-expression-assumption %automatic mulInv using x y :
-   (x : msg) (y : msg) |=
-   mul( (mul((x, y)), inv(y)) ) = x .
-
-reaction-assumption sampExp using k :
-   emptyCCtxt ; emptyTCtxt ; nil |=
-   k : key <- samp unif_key(()) ; return exp((g(()), k))
-    =
-   samp unif_msg(())
-     .
-
 expression-assumption %manual commute using k l :
    (k : key) (l : key) |=
     exp( (exp ( (g (()), l)) , k))
@@ -29,9 +18,9 @@ expression-assumption %manual commute using k l :
     exp( (exp ( (g (()), k)) , l))
 .
 
-reaction-assumption mulFixedMsg using k m :
-   emptyCCtxt ; (m : msg) ; nil |=
-   k : msg <- samp unif_msg(()) ; return mul((m, k))
+reaction-assumption sampExp using k :
+   emptyCCtxt ; emptyTCtxt ; nil |=
+   k : key <- samp unif_key(()) ; return exp((g(()), k))
     =
    samp unif_msg(())
      .
@@ -544,4 +533,3 @@ check-proof idealPlusSimDHKE
  show-bounds
  size idealPlusSimDHKE
  quit
-
