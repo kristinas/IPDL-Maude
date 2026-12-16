@@ -13,7 +13,7 @@ distribution gen_key : unit -> key .
 
 approx-assumption lr-cpa using ml mr k keyN encN msgLN msgRN :
  (fam msgLN[bound q] :: msg)
- (fam msgRN[bound q] :: msg) (fam encN[bound q]:: ctxt) ;
+ (fam msgRN[bound q] :: msg) (fam encN[bound q] :: ctxt) ;
  fam msgLN[bound q], fam msgRN[bound q] ;
  no assumptions
  |=
@@ -39,7 +39,7 @@ approx-assumption lr-cpa using ml mr k keyN encN msgLN msgRN :
 .
 
 approx-assumption chosen-message using m k keyN encN msgN :
- (fam msgN[bound q] :: msg) (fam encN[bound q]:: ctxt) ;
+ (fam msgN[bound q] :: msg) (fam encN[bound q] :: ctxt) ;
  fam msgN[bound q];
  no assumptions
  |=
