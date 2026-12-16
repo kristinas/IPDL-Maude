@@ -2,14 +2,9 @@
 
 `` Sigma
 
- type msg .
- type key .
- type ctxt .
-
  function xor : bool * bool -> bool .
 
-  distribution mu_key : unit -> key .
-  distribution flip : unit -> bool .
+ distribution flip : unit -> bool .
 
 `` number of parties
   parameter N : nat .
