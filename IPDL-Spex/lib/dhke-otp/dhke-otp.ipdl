@@ -11,7 +11,7 @@ function exp : msg * key -> msg .
 distribution unif_key : unit -> key .
 distribution unif_msg : unit -> msg .
 
-expression-assumption %manual commute using k l : 
+expression-assumption %manual exp-commute using k l : 
    (k : key) (l : key) |= 
     exp( (exp ( (g (()), l)) , k))
     = 
@@ -25,9 +25,9 @@ reaction-assumption sampExp using k :
    samp unif_msg(()) 
      .
 
-reaction-assumption mulFixedMsg using k m : 
-   emptyCCtxt ; (m : msg) ; nil |= 
-   k : msg <- samp unif_msg(()) ; return mul((m, k))
+reaction-assumption sampFixedMsg using x y : 
+   emptyCCtxt ; (x : msg) ; nil |= 
+   y : msg <- samp unif_msg(()) ; return mul((x, y))
     = 
    samp unif_msg(()) 
      .
@@ -374,7 +374,7 @@ subst chn Send-Bob-Alice into chn Recv-Bob-Alice then
 fold chn Send-Bob-Alice into chn LeakPublicKey-BobAdvNet then
 fold chn Recv-Alice-Bob into chn Key-Bob then
 fold chn Recv-Bob-Alice into chn Key-Alice then
-use expression assumption commute on chn Key-Alice at 1 then
+use expression assumption exp-commute on chn Key-Alice at 1 then
 add internal channel SharedKey typed: msg 
     assigned: 
       ka : key <- read SecretKey-Alice ; 
@@ -531,7 +531,7 @@ begin approx proof
  
  fold chn SharedKey into chn LeakCtxtNetAdv
  
- use assumption mulFixedMsg on chn LeakCtxtNetAdv
+ use assumption sampFixedMsg on chn LeakCtxtNetAdv
  
  sym from idealPlusSimOTP(
     fold chn OkMsgAdvId into chn Out then
