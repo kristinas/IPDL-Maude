@@ -12,25 +12,25 @@ distribution enc : msg * key -> ctxt .
 distribution gen_key : unit -> key .
 distribution unif_ctxt : unit -> ctxt .
 
-approx-assumption cpa-dollar using m k keyN encN msgN :
- (fam msgN[bound q] :: msg) (fam encN[bound q] :: ctxt) ;
- fam msgN[bound q];
+approx-assumption cpa-dollar using m k Key Enc Msg :
+ (fam Msg[bound q] :: msg) (fam Enc[bound q] :: ctxt) ;
+ fam Msg[bound q];
  no assumptions
  |=
-  new keyN : key in
-  (keyN ::= samp gen_key (()) )
+  new Key : key in
+  (Key ::= samp gen_key (()) )
    ||
-   (family encN[bound q] indices: i bounds: bound q ::=
-            m : msg <- read msgN[i] ;
-            k : key <- read keyN ;
+   (family Enc[bound q] indices: i bounds: bound q ::=
+            m : msg <- read Msg[i] ;
+            k : key <- read Key ;
             samp enc((m, k))
    )
   =
-   new keyN : key in
-   (keyN ::= samp gen_key (()) )
+   new Key : key in
+   (Key ::= samp gen_key (()) )
    ||
-   (family encN[bound q] indices: i bounds: bound q ::=
-            m : msg <- read msgN[i] ;
+   (family Enc[bound q] indices: i bounds: bound q ::=
+            m : msg <- read Msg[i] ;
             samp unif_ctxt(())
    )
 .
