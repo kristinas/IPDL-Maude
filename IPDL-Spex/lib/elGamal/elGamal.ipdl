@@ -13,13 +13,11 @@ distribution unif_msg : unit -> msg .
 
 parameter q : nat .
 
-hypothesis 0 < q .
-
 expression-assumption %automatic mulInv using x y : 
    (x : msg) (y : msg) |= 
    mul( (mul((x, y)), inv(y)) ) = x .
 
-expression-assumption %manual commute using k l : 
+expression-assumption %manual exp-commute using k l : 
    (k : key) (l : key) |= 
     exp( (exp ( (g (()), l)) , k))
     = 
@@ -33,7 +31,7 @@ reaction-assumption sampExp using k :
    samp unif_msg(()) 
      .
 
-reaction-assumption mulFixedMsg using k m : 
+reaction-assumption sampFixedMsg using k m : 
    emptyCCtxt ; (m : msg) ; nil |= 
    k : msg <- samp unif_msg(()) ; return mul((m, k))
     = 
@@ -59,25 +57,6 @@ approx-assumption ddh using ka kb :
                   )
                 )
  . 
-
-channel context deltaDDH2 =
- output PublicKey : msg ;
- output DDH2 : (msg * msg) 
-.           
-
-protocol p = 
-  (PublicKey ::= 
-   preNF(nil, kb : key <- samp unif_key(()) ; return exp((g(()), kb)) )
-  )
-  ||
-  (DDH2 ::= pb : msg <- read PublicKey ; 
-            ka : key <- samp unif_key(()) ; 
-            return ( exp((g(()), ka)), 
-                     exp((pb, ka))
-                   ) 
-  )
-   
-.
 
 approx subproof rewriteDDH2 = 
 sym from change chn PublicKey with
@@ -313,7 +292,7 @@ fold fam Recv[bound q] into fam Out[bound q] then
 subst fam SessionKey[bound q] into fam Out[bound q] then
 subst chn PublicKey into fam Out[bound q] then
 subst fam PublicEphemeralKey[bound q] into fam Out[bound q] then
-use expression assumption commute on fam Out[bound q] at 1 then
+use expression assumption exp-commute on fam Out[bound q] at 1 then
 drop read chn SecretKey from fam Out[bound q] then
 drop read fam SecretEphemeralKey[bound q] from fam Out[bound q] then
 fold chn SecretKey into chn PublicKey then 
@@ -388,7 +367,7 @@ in currentProtocol(
     subst fam Enc[bound q] into fam LeakCtxtAdvNet[bound q]
 ) then
 fold fam SessionKey[bound q] into fam Enc[bound q] then 
-use assumption mulFixedMsg on fam Enc[bound q] then 
+use assumption sampFixedMsg on fam Enc[bound q] then 
 fold fam Enc[bound q] into fam LeakCtxtAdvNet[bound q] then 
 sym from idealPlusSim(
     fold fam OkMsgAdvId[bound q] into fam Out[bound q] then
