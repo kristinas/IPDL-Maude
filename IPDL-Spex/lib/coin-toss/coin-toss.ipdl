@@ -36,13 +36,13 @@ channel context delta =
 
   `` protocols
 
- protocol idealPlusSim =
+ protocol IdealPlusSim =
 new OkAdvId : unit in
 newfamily LeakFlipIdAdv[bound N + 2]
  indices: i bounds: bound N + 2 : bool in
-ideal  || sim
+Ideal  || Sim
 where
-sim = (
+Sim = (
 newfamily AllOpen[bound (N + 3)]
  indices: j bounds: bound (N + 3) : unit in
 newfamily Commit[bound (N + 1)]
@@ -148,7 +148,7 @@ newfamily SumCommit[bound (N + 3)]
 )
 )
 and
-ideal =
+Ideal =
  ( new Flip : bool in
 ( (Flip ::= samp flip (()) )
  ||
@@ -168,7 +168,7 @@ ideal =
 )
 ) .
 
-  protocol real =
+  protocol Real =
 newfamily Commit[bound N + 2]
  indices: i
  bounds: bound N + 2 : bool
@@ -308,7 +308,7 @@ out : bool <- read Out[i] ; return out
 
 begin strict proof
 
-start with real over delta
+start with Real over delta
 
 add internal family AllCommitted1 indices: i bounds: bound N + 3 typed: unit
     assigned:
@@ -519,7 +519,7 @@ unsplit Committed
 
 turn neg into otherwise for fam Committed[bound N + 2]
 
-sym from idealPlusSim (
+sym from IdealPlusSim (
 on branch honest(i) of family Out[bound N + 2](
     subst chn OkAdvId into fam Out[bound (N + 2)]
 ) then
@@ -582,8 +582,8 @@ on branch i = N + 1 of family Opened[bound N + 2] (
 merge cases for fam Opened[bound N + 2]
 )
 
-restructure idealPlusSim
+restructure IdealPlusSim
 
-check-proof idealPlusSim
-size idealPlusSim
+check-proof IdealPlusSim
+size IdealPlusSim
 quit
