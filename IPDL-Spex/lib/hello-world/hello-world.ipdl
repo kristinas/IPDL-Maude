@@ -15,7 +15,7 @@ reaction-assumption flipInvariantXorFixed using x y :
     y : bool <- samp flip (()) ; return  xor( (x, y) ) 
     = samp flip(()) .
 
-protocol real =
+protocol Real =
     new Ctxt : bool in
     new Key : bool in
     (
@@ -29,7 +29,7 @@ protocol real =
     )
       .
     
-protocol idealPlusSim =
+protocol IdealPlusSim =
  new LeakCtxtIdAdv : bool in
   (
    (LeakCtxtAliceAdv ::= c : bool <- read LeakCtxtIdAdv ; return c)
@@ -45,7 +45,7 @@ protocol idealPlusSim =
 
 begin strict proof
 
-start with real over delta 
+start with Real over delta 
 
 fold chn Key into chn Ctxt 
 
@@ -53,13 +53,13 @@ fold chn Ctxt into chn LeakCtxtAliceAdv
 
 use assumption flipInvariantXorFixed on chn LeakCtxtAliceAdv 
 
-sym from idealPlusSim (
+sym from IdealPlusSim (
    fold chn LeakCtxtIdAdv into chn LeakCtxtAliceAdv then 
    fold chn Ctxt into chn LeakCtxtAliceAdv
 ) 
 
-restructure idealPlusSim
+restructure IdealPlusSim
 
 current-protocol
-check-proof idealPlusSim
-quit
+check-proof IdealPlusSim
+size IdealPlusSim
