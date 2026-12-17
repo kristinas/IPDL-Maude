@@ -27,7 +27,7 @@ reaction-assumption sampExp using k :
 
 approx-assumption ddh using ka kb ddh :
  (chn ddh :: msg * (msg * msg)) ; no inputs ; no assumptions |=
- ddh ::= preNF(nil, nothing,  
+ ddh ::= 
                     ka : key <- samp unif_key(()) ;
                     kb : key <- samp unif_key(()) ;
                     return ( exp((g(()), ka)),
@@ -35,9 +35,9 @@ approx-assumption ddh using ka kb ddh :
                                exp( (exp((g(()), ka)), kb) )
                              )
                            )
-               )              
+                    
  =
- ddh ::= preNF(nil, nothing,
+ ddh ::= 
                     ka : key <- samp unif_key(()) ;
                     kb : key <- samp unif_key(()) ;
                     kr : key <- samp unif_key(()) ;
@@ -46,7 +46,7 @@ approx-assumption ddh using ka kb ddh :
                               exp((g(()), kr))
                              )
                             )
-              ) .
+ .
 
 
 channel context deltaDHKE =
