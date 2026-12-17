@@ -11,56 +11,57 @@ function zeros : unit -> msg .
 distribution enc : msg * key -> ctxt .
 distribution gen_key : unit -> key .
 
-approx-assumption lr-cpa using ml mr k keyN encN msgLN msgRN :
- (fam msgLN[bound q] :: msg)
- (fam msgRN[bound q] :: msg) (fam encN[bound q] :: ctxt) ;
- fam msgLN[bound q], fam msgRN[bound q] ;
+approx-assumption lr-cpa using ml mr k Key Enc MsgL MsgR :
+ (fam MsgL[bound q] :: msg)
+ (fam MsgR[bound q] :: msg) (fam Enc[bound q] :: ctxt) ;
+ fam MsgL[bound q], fam MsgR[bound q] ;
  no assumptions
  |=
-  new keyN : key in
-  (keyN ::= samp gen_key (()) )
+  new Key : key in
+  (Key ::= samp gen_key (()) )
    ||
-   (family encN[bound q] indices: i bounds: bound q ::=
-            ml : msg <- read msgLN[i] ;
-            mr : msg <- read msgRN[i] ;
-            k : key <- read keyN ;
+   (family Enc[bound q] indices: i bounds: bound q ::=
+            ml : msg <- read MsgL[i] ;
+            mr : msg <- read MsgR[i] ;
+            k : key <- read Key ;
             samp enc((ml, k))
    )
   =
-   new keyN : key in
-   (keyN ::= samp gen_key (()) )
+   new Key : key in
+   (Key ::= samp gen_key (()) )
    ||
-   (family encN[bound q] indices: i bounds: bound q ::=
-            ml : msg <- read msgLN[i] ;
-            mr : msg <- read msgRN[i] ;
-            k : key <- read keyN ;
+   (family Enc[bound q] indices: i bounds: bound q ::=
+            ml : msg <- read MsgL[i] ;
+            mr : msg <- read MsgR[i] ;
+            k : key <- read Key ;
             samp enc((mr, k))
    )
 .
 
-approx-assumption chosen-message using m k keyN encN msgN :
- (fam msgN[bound q] :: msg) (fam encN[bound q] :: ctxt) ;
- fam msgN[bound q];
+approx-assumption chosen-message using m k Key Enc Msg :
+ (fam Msg[bound q] :: msg) (fam Enc[bound q] :: ctxt) ;
+ fam Msg[bound q];
  no assumptions
  |=
-  new keyN : key in
-  (keyN ::= samp gen_key (()) )
+  new Key : key in
+  (Key ::= samp gen_key (()) )
    ||
-   (family encN[bound q] indices: i bounds: bound q ::=
-            m : msg <- read msgN[i] ;
-            k : key <- read keyN ;
+   (family Enc[bound q] indices: i bounds: bound q ::=
+            m : msg <- read Msg[i] ;
+            k : key <- read Key ;
             samp enc((m, k))
    )
   =
-   new keyN : key in
-   (keyN ::= samp gen_key (()) )
+   new Key : key in
+   (Key ::= samp gen_key (()) )
    ||
-   (family encN[bound q] indices: i bounds: bound q ::=
-            m : msg <- read msgN[i] ;
-            k : key <- read keyN ;
+   (family Enc[bound q] indices: i bounds: bound q ::=
+            m : msg <- read Msg[i] ;
+            k : key <- read Key ;
             samp enc((zeros(()), k))
    )
 .
+
 
 channel context deltaRL =
     input MsgL[bound q] : msg ;
