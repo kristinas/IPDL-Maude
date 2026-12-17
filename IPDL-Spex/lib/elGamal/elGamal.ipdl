@@ -31,9 +31,9 @@ reaction-assumption sampExp using k :
    samp unif_msg(()) 
      .
 
-reaction-assumption sampFixedMsg using k m : 
-   emptyCCtxt ; (m : msg) ; nil |= 
-   k : msg <- samp unif_msg(()) ; return mul((m, k))
+reaction-assumption sampFixedMsg using x y : 
+   emptyCCtxt ; (x : msg) ; nil |= 
+   x : msg <- samp unif_msg(()) ; return mul((x, y))
     = 
    samp unif_msg(()) 
      .     
