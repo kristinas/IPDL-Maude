@@ -149,7 +149,7 @@ input In[bound q] : msg ;
 input OkCtxtAdvNet[bound q] : msg
 .
 
-protocol real = 
+protocol Real = 
  newfamily Send[bound q] indices: i bounds: bound q : msg * msg in
  newfamily Recv[bound q] indices: i bounds: bound q : msg * msg in
  new PublicKey : msg in
@@ -220,15 +220,15 @@ protocol real =
   
 .
 
-protocol idealPlusSim =
+protocol IdealPlusSim =
    newfamily LeakMsgRcvdIdAdv[bound q] indices: i bounds: bound q : unit in
    newfamily OkMsgAdvId[bound q] indices: i bounds: bound q : msg in
    new PublicKey : msg in
    new SecretKey : key in
    newfamily SecretEphemeralKey[bound q] indices: i bounds: bound q : key in
-   ideal || sim
+   Ideal || Sim
    where
-   ideal = (
+   Ideal = (
     (family LeakMsgRcvdIdAdv[bound q] indices: i bounds: bound q ::=
         m : msg <- read In[i] ;
         return ()
@@ -241,7 +241,7 @@ protocol idealPlusSim =
     )
    )
    and
-   sim = (
+   Sim = (
     (family OkMsgAdvId[bound q] indices: i bounds: bound q ::=
         okc : msg <- read OkCtxtAdvNet[i] ;
         return okc 
@@ -284,7 +284,7 @@ protocol idealPlusSim =
 
 `` current-protocol
 
-start with real over delta
+start with Real over delta
 
 subst fam Send[bound q] into fam Recv[bound q] then
 fold fam Send[bound q] into fam LeakCtxtAdvNet[bound q] then
@@ -319,11 +319,9 @@ assigned:
  fold fam SecretEphemeralKey[bound q] into fam DDH2[bound q] then-approx
  in the presence of chn PublicKey 
  rewrite family DDH2[bound q] to
- preNF(nil, 
    ka : key <- samp unif_key(()) ; 
    kr : key <- samp unif_key(()) ; 
    return(exp((g(()), ka)), exp((g(()), kr)))
-   )
   by generalization of rewriteDDH2 then-approx
 sym from 
 change fam DDH2[bound q] with 
@@ -369,16 +367,11 @@ in currentProtocol(
 fold fam SessionKey[bound q] into fam Enc[bound q] then 
 use assumption sampFixedMsg on fam Enc[bound q] then 
 fold fam Enc[bound q] into fam LeakCtxtAdvNet[bound q] then 
-sym from idealPlusSim(
+sym from IdealPlusSim(
     fold fam OkMsgAdvId[bound q] into fam Out[bound q] then
     fold fam LeakMsgRcvdIdAdv[bound q] into fam LeakCtxtAdvNet[bound q]
 ) 
 
-check-proof idealPlusSim
-    
+check-proof IdealPlusSim
+size IdealPlusSim    
 current-protocol
-eof
-
-
-
-
