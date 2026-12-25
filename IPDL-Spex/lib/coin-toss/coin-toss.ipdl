@@ -2,9 +2,14 @@
 
 `` Sigma
 
+ type msg .
+ type key .
+ type ctxt .
+
  function xor : bool * bool -> bool .
 
- distribution flip : unit -> bool .
+  distribution mu_key : unit -> key .
+  distribution flip : unit -> bool .
 
 `` number of parties
   parameter N : nat .
@@ -21,8 +26,8 @@
 
   reaction-assumption flipInvariantXorFixed using x y :
    emptyCCtxt ; x : bool ; nil |=
-    y : bool <- samp flip (()) ; return  xor( (x, y) )
-    = samp flip(()) .
+    y : bool <- samp flip ; return  xor( (x, y) )
+    = samp flip .
 
 ``Delta
 
@@ -36,13 +41,13 @@ channel context delta =
 
   `` protocols
 
- protocol IdealPlusSim =
+ protocol idealPlusSim =
 new OkAdvId : unit in
 newfamily LeakFlipIdAdv[bound N + 2]
  indices: i bounds: bound N + 2 : bool in
-Ideal  || Sim
+ideal  || sim
 where
-Sim = (
+sim = (
 newfamily AllOpen[bound (N + 3)]
  indices: j bounds: bound (N + 3) : unit in
 newfamily Commit[bound (N + 1)]
@@ -59,7 +64,7 @@ newfamily SumCommit[bound (N + 3)]
 (
 (family Commit[bound (N + 1)]
  indices: i bounds: bound (N + 1) ::=
- (when (honest(i)) --> samp flip (()) )
+ (when (honest(i)) --> samp flip )
  ;;
  (when (corrupt(i)) -->
   advCommit : bool <- read (AdvCommitAdvParty[i]) ; return advCommit
@@ -148,9 +153,9 @@ newfamily SumCommit[bound (N + 3)]
 )
 )
 and
-Ideal =
+ideal =
  ( new Flip : bool in
-( (Flip ::= samp flip (()) )
+( (Flip ::= samp flip )
  ||
 (family Out[bound N + 2]
  indices: i bounds: bound N + 2 ::=
@@ -168,7 +173,7 @@ Ideal =
 )
 ) .
 
-  protocol Real =
+  protocol real =
 newfamily Commit[bound N + 2]
  indices: i
  bounds: bound N + 2 : bool
@@ -262,7 +267,7 @@ in
 (family Commit[bound N + 2]
  indices: i
  bounds: bound N + 2
-::= samp flip (())
+::= samp flip
 )
 ||
 (family Out[bound N + 2]
@@ -308,7 +313,7 @@ out : bool <- read Out[i] ; return out
 
 begin strict proof
 
-start with Real over delta
+start with real over delta
 
 add internal family AllCommitted1 indices: i bounds: bound N + 3 typed: unit
     assigned:
@@ -519,7 +524,7 @@ unsplit Committed
 
 turn neg into otherwise for fam Committed[bound N + 2]
 
-sym from IdealPlusSim (
+sym from idealPlusSim (
 on branch honest(i) of family Out[bound N + 2](
     subst chn OkAdvId into fam Out[bound (N + 2)]
 ) then
@@ -546,7 +551,7 @@ sym from extend (change chn LastCommit
         in currentProtocol)
         with internal channel Commit[N + 1]
         typed: bool
-        assigned: samp flip (()) (
+        assigned: samp flip (
  fold chn Commit[N + 1] into chn LastCommit
 ) then
 on branch i = N + 1 of family Opened[bound N + 2] (
@@ -582,8 +587,8 @@ on branch i = N + 1 of family Opened[bound N + 2] (
 merge cases for fam Opened[bound N + 2]
 )
 
-restructure IdealPlusSim
+restructure idealPlusSim
 
-check-proof IdealPlusSim
-size IdealPlusSim
+check-proof idealPlusSim
+size idealPlusSim
 quit
