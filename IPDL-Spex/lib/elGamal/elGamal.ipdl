@@ -13,11 +13,8 @@ distribution unif_msg : unit -> msg .
 
 parameter q : nat .
 
-expression-assumption %automatic mulInv using x y : 
-   (x : msg) (y : msg) |= 
-   mul( (mul((x, y)), inv(y)) ) = x .
 
-expression-assumption %manual exp-commute using k l : 
+expression-assumption %manual commute using k l : 
    (k : key) (l : key) |= 
     exp( (exp ( (g (()), l)) , k))
     = 
@@ -26,31 +23,31 @@ expression-assumption %manual exp-commute using k l :
 
 reaction-assumption sampExp using k : 
    emptyCCtxt ; emptyTCtxt ; nil |= 
-   k : key <- samp unif_key(()) ; return exp((g(()), k))
+   k : key <- samp unif_key ; return exp((g(()), k))
     = 
-   samp unif_msg(()) 
+   samp unif_msg
      .
 
-reaction-assumption sampFixedMsg using x y : 
-   emptyCCtxt ; (x : msg) ; nil |= 
-   x : msg <- samp unif_msg(()) ; return mul((x, y))
+reaction-assumption mulFixedMsg using k m : 
+   emptyCCtxt ; (m : msg) ; nil |= 
+   k : msg <- samp unif_msg ; return mul((m, k))
     = 
-   samp unif_msg(()) 
+   samp unif_msg
      .     
 
 approx-assumption ddh using ka kb : 
  (chn ddh :: msg * (msg * msg)) ; no inputs ; no assumptions |=
- ddh ::= ka : key <- samp unif_key(()) ; 
-         kb : key <- samp unif_key(()) ; 
+ ddh ::= ka : key <- samp unif_key ; 
+         kb : key <- samp unif_key ; 
          return ( exp((g(()), ka)),
                   ( exp((g(()), kb)), 
                     exp( (exp((g(()), ka)), kb) ) 
                   )
                 ) 
  =
- ddh ::= ka : key <- samp unif_key(()) ; 
-         kb : key <- samp unif_key(()) ; 
-         kr : key <- samp unif_key(()) ; 
+ ddh ::= ka : key <- samp unif_key ; 
+         kb : key <- samp unif_key ; 
+         kr : key <- samp unif_key ; 
          return ( exp((g(()), ka)),
                   (exp((g(()), kb)), 
                    exp((g(()), kr))
@@ -63,14 +60,14 @@ sym from change chn PublicKey with
  kb : key <- read SecretKey ; return exp((g(()), kb))
 in (extend currentProtocol with 
 internal channel SecretKey typed: key
-assigned: samp unif_key(())
+assigned: samp unif_key
 )(
   fold chn SecretKey into chn PublicKey
 ) then sym from change chn DDH2 with 
 nf((pb : msg <- read PublicKey) (ka : key <- read SecretEphemeralKey ) , return(exp((g(()), ka)), exp((pb, ka))))
 in (extend currentProtocol with 
 internal channel SecretEphemeralKey typed: key
-assigned: samp unif_key(())
+assigned: samp unif_key
 )(
   fold chn SecretEphemeralKey into chn DDH2
 ) then
@@ -117,13 +114,13 @@ extend(
 extend(
 extend currentProtocol with 
 internal channel SecretKey typed: key
-assigned: samp unif_key(())
+assigned: samp unif_key
 ) with 
 internal channel SecretEphemeralKey typed: key
-assigned: samp unif_key(()) 
+assigned: samp unif_key 
 ) with 
 internal channel Key typed: key
-assigned: samp unif_key(()) 
+assigned: samp unif_key 
 (
   fold chn Key into chn DDH3 then
   fold chn SecretEphemeralKey into chn DDH3 then
@@ -160,7 +157,7 @@ protocol Real =
  where 
  alice = (
     (family SecretEphemeralKey[bound q] indices: i bounds: bound q ::= 
-        samp unif_key (())
+        samp unif_key
     )
     ||
     (family PublicEphemeralKey[bound q] indices: i bounds: bound q ::=
@@ -184,7 +181,7 @@ protocol Real =
  and
  bob = 
  (
-    ( SecretKey ::= samp unif_key (())
+    ( SecretKey ::= samp unif_key
     )
     ||
     (PublicKey ::= 
@@ -247,7 +244,7 @@ protocol IdealPlusSim =
         return okc 
     )
      ||
-    ( SecretKey ::= samp unif_key (())
+    ( SecretKey ::= samp unif_key
     )
     ||
     (PublicKey ::= 
@@ -261,7 +258,7 @@ protocol IdealPlusSim =
     )
     ||
     (family SecretEphemeralKey[bound q] indices: i bounds: bound q ::= 
-        samp unif_key (())
+        samp unif_key
     )
     ||
     (family PublicEphemeralKey[bound q] indices: i bounds: bound q ::=
@@ -272,17 +269,11 @@ protocol IdealPlusSim =
     (family LeakCtxtAdvNet[bound q] indices: i bounds: bound q ::=
         lmr : unit <- read LeakMsgRcvdIdAdv[i] ;
         pa : msg <- read PublicEphemeralKey[i] ;
-        c : msg <- samp unif_msg (()) ;
+        c : msg <- samp unif_msg ;
         return (pa, c)
     )
    )
 .
-
-`` start with p over deltaDDH2
-
-`` call-approx rewriteDDH2
-
-`` current-protocol
 
 start with Real over delta
 
@@ -292,7 +283,7 @@ fold fam Recv[bound q] into fam Out[bound q] then
 subst fam SessionKey[bound q] into fam Out[bound q] then
 subst chn PublicKey into fam Out[bound q] then
 subst fam PublicEphemeralKey[bound q] into fam Out[bound q] then
-use expression assumption exp-commute on fam Out[bound q] at 1 then
+use expression assumption commute on fam Out[bound q] at 1 then
 drop read chn SecretKey from fam Out[bound q] then
 drop read fam SecretEphemeralKey[bound q] from fam Out[bound q] then
 fold chn SecretKey into chn PublicKey then 
@@ -319,9 +310,11 @@ assigned:
  fold fam SecretEphemeralKey[bound q] into fam DDH2[bound q] then-approx
  in the presence of chn PublicKey 
  rewrite family DDH2[bound q] to
-   ka : key <- samp unif_key(()) ; 
-   kr : key <- samp unif_key(()) ; 
+ preNF(nil, 
+   ka : key <- samp unif_key ; 
+   kr : key <- samp unif_key ; 
    return(exp((g(()), ka)), exp((g(()), kr)))
+   )
   by generalization of rewriteDDH2 then-approx
 sym from 
 change fam DDH2[bound q] with 
@@ -331,10 +324,10 @@ change fam DDH2[bound q] with
 in 
 extend (
     extend currentProtocol with internal family SecretEphemeralKey indices: i bounds: bound q typed: key
-assigned: samp unif_key(())
+assigned: samp unif_key
 )
 with internal family Key indices: i bounds: bound q typed: key
-assigned: samp unif_key(()) (
+assigned: samp unif_key (
     fold fam Key[bound q] into fam DDH2[bound q] then
     fold fam SecretEphemeralKey[bound q]  into fam DDH2[bound q]
 ) then
@@ -346,7 +339,7 @@ sym from change chn PublicKey
 with kb : key <- read SecretKey ; return exp((g(()), kb)) 
 in extend currentProtocol with 
 internal channel SecretKey typed: key
-assigned: samp unif_key(()) (
+assigned: samp unif_key (
     fold chn SecretKey into chn PublicKey
 ) then 
 fold fam Key[bound q] into fam SessionKey[bound q] then
@@ -365,7 +358,7 @@ in currentProtocol(
     subst fam Enc[bound q] into fam LeakCtxtAdvNet[bound q]
 ) then
 fold fam SessionKey[bound q] into fam Enc[bound q] then 
-use assumption sampFixedMsg on fam Enc[bound q] then 
+use assumption mulFixedMsg on fam Enc[bound q] then 
 fold fam Enc[bound q] into fam LeakCtxtAdvNet[bound q] then 
 sym from IdealPlusSim(
     fold fam OkMsgAdvId[bound q] into fam Out[bound q] then
@@ -373,5 +366,9 @@ sym from IdealPlusSim(
 ) 
 
 check-proof IdealPlusSim
-size IdealPlusSim    
+    
 current-protocol
+eof
+
+
+
