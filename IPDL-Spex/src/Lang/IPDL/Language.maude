@@ -719,7 +719,7 @@ fmod IPDL/LANGUAGE is
           | "snd _" : 'IPDLExpr
        'IPDLReaction
          ::=  "return _" : 'IPDLExpr [prec(19)]
-          *** | "samp _" : 'DName
+          | "samp _" : 'DName
           | "samp _ ( _  )" : 'DName 'IPDLExpr [none]
           | "read _" : 'CNameIndex [prec (19)]
           | "read" : 'CNameIndex [none]
@@ -1133,8 +1133,8 @@ fmod IPDL/READ is
    = if read-expression(L, I) then read-reaction(L, I1) else read-reaction(L, I2) .
   eq read-reaction(L, {'_:_<-_;_[I, T, I1, I2] : 'IPDLReaction})
    = read-qid(I) : preToType(read-type(L, T)) <- read-reaction(L, I1) ; read-reaction(L, I2) .
-  *** eq read-reaction(L, {'samp_[I1] : 'IPDLReaction})
-  ***  = samp (read-qid(I1) < () > ) .
+  eq read-reaction(L, {'samp_[I1] : 'IPDLReaction})
+   = samp (read-qid(I1) < () > ) .
   eq read-reaction(L, {'samp_`(_`)[I1, I2] : 'IPDLReaction})
    = samp (read-qid(I1) < read-expression(L, I2) > ) .
   eq read-reaction(L, {'nf`(_`,_`)[I1, I2] : 'IPDLReaction})
@@ -7855,6 +7855,11 @@ mod IPDL/PARSING is
            solve L dName (I1),
            solve L expression (I2)
       ] : 'IPDLReaction} .
+  eq solve L reaction {'samp_[I1] : 'IPDLReaction} =
+     try {'samp_`(_`)[
+           solve L dName (I1),
+           solve L expression {'`(`).IPDLExpr : 'IPDLExpr}
+      ] : 'IPDLReaction} .    
   eq solve L reaction {'nf`(_`,_`)[I1, I2] : 'IPDLReaction} =
      try {'nf`(_`,_`)[
            solve L bind-read-list (I1),
