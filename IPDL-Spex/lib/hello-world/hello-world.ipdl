@@ -12,14 +12,14 @@ channel context delta =
 
 reaction-assumption flipInvariantXorFixed using x y : 
    emptyCCtxt ; x : bool ; nil |= 
-    y : bool <- samp flip (()) ; return  xor( (x, y) ) 
-    = samp flip(()) .
+    y : bool <- samp flip ; return  xor( (x, y) ) 
+    = samp flip .
 
 protocol Real =
     new Ctxt : bool in
     new Key : bool in
     (
-    (Key ::= samp flip (()) ) 
+    (Key ::= samp flip ) 
     ||
     (Ctxt ::= m : bool <- read In ;                
        k : bool <- read Key ; 
@@ -36,7 +36,7 @@ protocol IdealPlusSim =
  ||
  (new Ctxt : bool
  in
-   ((Ctxt ::= m : bool <- read In ; samp flip (()) )
+   ((Ctxt ::= m : bool <- read In ; samp flip )
   ||
   (LeakCtxtIdAdv ::= c : bool <- read Ctxt ; return c ) )
    )
