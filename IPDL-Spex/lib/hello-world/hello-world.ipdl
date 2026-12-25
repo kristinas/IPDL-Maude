@@ -1,21 +1,64 @@
+`` First we must set the current language to IPDL. 
+ 
  lang IPDL
 
+`` Alice receives a Boolean message, 
+`` encodes it by xor-ing it with a randomly generated Boolean, 
+`` and leaks the encoding to the adversary. 
+`` We show that this is equal to leaking a randomly generated ciphertext.
+
+`` Formally, our signature consists of two symbols: 
+
+
  function xor : bool * bool -> bool .
-   
+
+`` for the Boolean sum, and 
+
  distribution flip : unit -> bool .
 
-channel context delta = 
- input In : bool ;
- input X : bool ;
- output LeakCtxtAliceAdv : bool 
-.
+`` for the uniform distribution on Booleans. 
+
+`` Our single assumption states that flip is invariant under xor-ing 
+`` with a fixed Boolean:
 
 reaction-assumption flipInvariantXorFixed using x y : 
    emptyCCtxt ; x : bool ; nil |= 
     y : bool <- samp flip ; return  xor( (x, y) ) 
     = samp flip .
 
-protocol Real =
+`` This is indeed the case if (and only if) flip is uniform.
+
+`` The Ideal Functionality
+
+channel context deltaIdeal = 
+ input In : bool ;
+ output LeakCtxtIdAdv : bool 
+.
+
+`` Upon receiving the input message, the ideal functionality generates 
+`` a random ciphertext on an internal channel Ctxt 
+`` and leaks its value to the adversary:
+
+protocol ideal =
+ new Ctxt : bool
+ in
+   ((Ctxt ::= m : bool <- read In ; samp flip )
+  ||
+  (LeakCtxtIdAdv ::= c : bool <- read Ctxt ; return c ) )
+.
+  
+`` The Real Protocol
+`` Alice generates a random Boolean key on an internal channel Key, 
+`` constructs the ciphertext by xor-ing the input message with the key, 
+`` and leaks the resulting ciphertext to the adversary:
+
+
+channel context delta = 
+ input In : bool ;
+ output LeakCtxtAliceAdv : bool 
+.
+
+protocol real =
     new Ctxt : bool in
     new Key : bool in
     (
@@ -28,8 +71,16 @@ protocol Real =
     (LeakCtxtAliceAdv ::= c : bool <- read Ctxt ; return c)
     )
       .
-    
-protocol IdealPlusSim =
+
+
+`` The simulator mediates between the two leakage channels 
+`` LeakCtxtIdAdv and LeakCtxtAliceAdv by forwarding the former to the latter.
+`` When composing the ideal protocol and the simulator
+`` we hide internal communication via LeakCtxtIdAdv.
+`` The protocols real and idealPlusSim now have identical inputs (the channel In) 
+`` as well as outputs (the channel LeakCtxtAliceAdv). 
+
+protocol idealPlusSim =
  new LeakCtxtIdAdv : bool in
   (
    (LeakCtxtAliceAdv ::= c : bool <- read LeakCtxtIdAdv ; return c)
@@ -43,23 +94,42 @@ protocol IdealPlusSim =
   )
  .
 
+`` We now simplify both protocols so that they have the same internal structure.
+
 begin strict proof
 
-start with Real over delta 
+start with real over delta 
+
+`` On the left-hand side, we fold the internal channel Key into Ctxt
 
 fold chn Key into chn Ctxt 
 
+
+`` then we fold the internal channel Ctxt into the output channel LeakCtxtAliceAdv
+
 fold chn Ctxt into chn LeakCtxtAliceAdv 
+
+`` and we apply the axiom
 
 use assumption flipInvariantXorFixed on chn LeakCtxtAliceAdv 
 
-sym from IdealPlusSim (
+`` in the other direction, we fold 
+`` the internal channel LeakCtxtIdAdv into LeakCtxtAliceAdv
+`` then we fold the internal channel Ctxt into the output channel LeakCtxtAliceAdv
+
+sym from idealPlusSim (
    fold chn LeakCtxtIdAdv into chn LeakCtxtAliceAdv then 
    fold chn Ctxt into chn LeakCtxtAliceAdv
 ) 
 
-restructure IdealPlusSim
+`` we check that the current protocol is equal
+`` with idealPlusSim modulo normal forms
+restructure idealPlusSim
+
+
+`` we display the current protocol
 
 current-protocol
-check-proof IdealPlusSim
-size IdealPlusSim
+
+`` we check that the proof has ended in the protocol idealPlusSim
+check-proof idealPlusSim
