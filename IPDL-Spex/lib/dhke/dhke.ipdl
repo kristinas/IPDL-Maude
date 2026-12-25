@@ -11,19 +11,19 @@ function exp : msg * key -> msg .
 distribution unif_key : unit -> key .
 distribution unif_msg : unit -> msg .
 
-reaction-assumption sampExp using k :
-   emptyCCtxt ; emptyTCtxt ; nil |=
-   k : key <- samp unif_key ; return exp((g(()), k))
-    =
-   samp unif_msg
-     .
-
 expression-assumption %manual commute using k l :
    (k : key) (l : key) |=
     exp( (exp ( (g (()), l)) , k))
     =
     exp( (exp ( (g (()), k)) , l))
 .
+
+reaction-assumption sampExp using k :
+   emptyCCtxt ; emptyTCtxt ; nil |=
+   k : key <- samp unif_key ; return exp((g(()), k))
+    =
+   samp unif_msg
+     .
 
 approx-assumption ddh using ka kb ddh :
  (chn ddh :: msg * (msg * msg)) ; no inputs ; no assumptions |=
