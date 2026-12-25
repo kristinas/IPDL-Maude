@@ -17,7 +17,7 @@ approx-assumption cpa using m k  :
   fam In[bound n] ; no assumptions |=
   new Key : key in
    (
-    (Key ::= samp gen_key (()))
+    (Key ::= samp gen_key)
     ||
     (family Enc[bound n] indices: i bounds: bound n ::=
        m : msg <- read In[i] ;
@@ -28,7 +28,7 @@ approx-assumption cpa using m k  :
    =
    new Key : key in
    (
-    (Key ::= samp gen_key (()))
+    (Key ::= samp gen_key)
     ||
     (family Enc[bound n] indices: i bounds: bound n ::=
        m : msg <- read In[i] ;
@@ -68,14 +68,14 @@ output Out[bound n] : msg ;
 output LeakCtxtNetAdv[bound n] : ctxt
 .
 
-protocol Real =
+protocol real =
     new Key : key in
     newfamily Recv[bound n] indices: i bounds: bound n : ctxt in
     newfamily Send[bound n] indices: i bounds: bound n : ctxt in (
     (keygen || alice || channel || bob)
     where
     keygen =
-     ( Key ::= samp gen_key (()) )
+     ( Key ::= samp gen_key )
     and
     alice =
     (family Send[bound n] indices: i bounds: bound n ::=
@@ -102,12 +102,12 @@ protocol Real =
     )
     .
 
-protocol IdealPlusSim =
+protocol idealPlusSim =
  newfamily LeakMsgRcvdIdAdv[bound n] indices: i bounds: bound n : unit in
  newfamily OkMsgAdvId[bound n] indices: i bounds: bound n : unit in
- Ideal || Sim
+ ideal || sim
  where
- Ideal =
+ ideal =
  (
    (family LeakMsgRcvdIdAdv[bound n] indices: i bounds: bound n ::=
         in : msg <- read In[i] ; return ()
@@ -120,9 +120,9 @@ protocol IdealPlusSim =
     )
  )
  and
- Sim = ( new Key : key in
+ sim = ( new Key : key in
   (
-  ( Key ::= samp gen_key (()) )
+  ( Key ::= samp gen_key )
     ||
     (family LeakCtxtNetAdv[bound n] indices: i bounds: bound n ::=
         x : unit <- read LeakMsgRcvdIdAdv[i] ;
@@ -140,7 +140,7 @@ protocol IdealPlusSim =
 
 begin approx proof
 
-start with Real over delta
+start with real over delta
 
 subst fam Recv[bound n] into fam Out[bound n]
 
@@ -207,16 +207,16 @@ fold fam Enc[bound n] into fam LeakCtxtNetAdv[bound n]
 
 fold fam Dec[bound n] into fam Out[bound n]
 
-sym from IdealPlusSim (
+sym from idealPlusSim (
     subst fam OkMsgAdvId[bound n] into fam Out[bound n] then
     subst fam LeakMsgRcvdIdAdv[bound n] into fam LeakCtxtNetAdv[bound n] then
     absorb fam LeakMsgRcvdIdAdv[bound n] then
     absorb fam OkMsgAdvId[bound n]
 )
 
-restructure IdealPlusSim
+restructure idealPlusSim
 
-check-proof IdealPlusSim
-size IdealPlusSim
+check-proof idealPlusSim
+size idealPlusSim
 show-bounds
 quit
