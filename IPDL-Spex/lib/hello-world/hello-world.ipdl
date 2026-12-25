@@ -39,7 +39,7 @@ channel context deltaIdeal =
 `` a random ciphertext on an internal channel Ctxt 
 `` and leaks its value to the adversary:
 
-protocol ideal =
+protocol Ideal =
  new Ctxt : bool
  in
    ((Ctxt ::= m : bool <- read In ; samp flip )
@@ -58,7 +58,7 @@ channel context delta =
  output LeakCtxtAliceAdv : bool 
 .
 
-protocol real =
+protocol Real =
     new Ctxt : bool in
     new Key : bool in
     (
@@ -80,7 +80,7 @@ protocol real =
 `` The protocols real and idealPlusSim now have identical inputs (the channel In) 
 `` as well as outputs (the channel LeakCtxtAliceAdv). 
 
-protocol idealPlusSim =
+protocol IdealPlusSim =
  new LeakCtxtIdAdv : bool in
   (
    (LeakCtxtAliceAdv ::= c : bool <- read LeakCtxtIdAdv ; return c)
@@ -98,7 +98,7 @@ protocol idealPlusSim =
 
 begin strict proof
 
-start with real over delta 
+start with Real over delta 
 
 `` On the left-hand side, we fold the internal channel Key into Ctxt
 
@@ -117,14 +117,14 @@ use assumption flipInvariantXorFixed on chn LeakCtxtAliceAdv
 `` the internal channel LeakCtxtIdAdv into LeakCtxtAliceAdv
 `` then we fold the internal channel Ctxt into the output channel LeakCtxtAliceAdv
 
-sym from idealPlusSim (
+sym from IdealPlusSim (
    fold chn LeakCtxtIdAdv into chn LeakCtxtAliceAdv then 
    fold chn Ctxt into chn LeakCtxtAliceAdv
 ) 
 
 `` we check that the current protocol is equal
-`` with idealPlusSim modulo normal forms
-restructure idealPlusSim
+`` with IdealPlusSim modulo normal forms
+restructure IdealPlusSim
 
 
 `` we display the current protocol
@@ -132,4 +132,4 @@ restructure idealPlusSim
 current-protocol
 
 `` we check that the proof has ended in the protocol idealPlusSim
-check-proof idealPlusSim
+check-proof IdealPlusSim
