@@ -12,26 +12,26 @@ distribution enc : msg * key -> ctxt .
 distribution gen_key : unit -> key .
 distribution unif_ctxt : unit -> ctxt .
 
-approx-assumption cpa-dollar using m k Key Enc Msg :
- (fam Msg[bound q] :: msg) (fam Enc[bound q] :: ctxt) ;
- fam Msg[bound q];
+approx-assumption cpa-dollar using m k keyN encN msgN :
+ (fam msgN[bound q] :: msg) (fam encN[bound q]:: ctxt) ;
+ fam msgN[bound q];
  no assumptions
  |=
-  new Key : key in
-  (Key ::= samp gen_key (()) )
+  new keyN : key in
+  (keyN ::= samp gen_key )
    ||
-   (family Enc[bound q] indices: i bounds: bound q ::=
-            m : msg <- read Msg[i] ;
-            k : key <- read Key ;
+   (family encN[bound q] indices: i bounds: bound q ::=
+            m : msg <- read msgN[i] ;
+            k : key <- read keyN ;
             samp enc((m, k))
    )
   =
-   new Key : key in
-   (Key ::= samp gen_key (()) )
+   new keyN : key in
+   (keyN ::= samp gen_key )
    ||
-   (family Enc[bound q] indices: i bounds: bound q ::=
-            m : msg <- read Msg[i] ;
-            samp unif_ctxt(())
+   (family encN[bound q] indices: i bounds: bound q ::=
+            m : msg <- read msgN[i] ;
+            samp unif_ctxt
    )
 .
 
@@ -43,7 +43,7 @@ channel context deltaRL =
 
 protocol realRL =
     new Key : key in
-    (Key ::= samp gen_key (()) )
+    (Key ::= samp gen_key )
      ||
     (family Enc[bound q] indices: i bounds: bound q ::=
             ml : msg <- read MsgL[i] ;
@@ -55,7 +55,7 @@ protocol realRL =
 
 protocol idealRL =
     new Key : key in
-    (Key ::= samp gen_key (()) )
+    (Key ::= samp gen_key )
      ||
     (family Enc[bound q] indices: i bounds: bound q ::=
             ml : msg <- read MsgL[i] ;
@@ -104,7 +104,7 @@ sym from
     fam Enc[bound q]
     with
         m : msg <- read Msg[i] ;
-        samp unif_ctxt(())
+        samp unif_ctxt
     in
     (extend currentProtocol
     with internal family Msg
