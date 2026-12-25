@@ -20,23 +20,23 @@ expression-assumption %manual exp-commute using k l :
 
 reaction-assumption sampExp using k : 
    emptyCCtxt ; emptyTCtxt ; nil |= 
-   k : key <- samp unif_key(()) ; return exp((g(()), k))
+   k : key <- samp unif_key ; return exp((g(()), k))
     = 
-   samp unif_msg(()) 
+   samp unif_msg
      .
 
 reaction-assumption sampFixedMsg using x y : 
    emptyCCtxt ; (x : msg) ; nil |= 
-   y : msg <- samp unif_msg(()) ; return mul((x, y))
+   y : msg <- samp unif_msg ; return mul((x, y))
     = 
-   samp unif_msg(()) 
+   samp unif_msg
      .
 
 approx-assumption ddh using ka kb ddh : 
  (chn ddh :: msg * (msg * msg)) ; no inputs ; no assumptions |=
  ddh ::= 
-                    ka : key <- samp unif_key(()) ; 
-                    kb : key <- samp unif_key(()) ; 
+                    ka : key <- samp unif_key ; 
+                    kb : key <- samp unif_key ; 
                     return ( exp((g(()), ka)),
                              ( exp((g(()), kb)), 
                                exp( (exp((g(()), ka)), kb) ) 
@@ -44,9 +44,9 @@ approx-assumption ddh using ka kb ddh :
                            )
  =
  ddh ::=  
-                    ka : key <- samp unif_key(()) ; 
-                    kb : key <- samp unif_key(()) ; 
-                    kr : key <- samp unif_key(()) ; 
+                    ka : key <- samp unif_key ; 
+                    kb : key <- samp unif_key ; 
+                    kr : key <- samp unif_key ; 
                     return ( exp((g(()), ka)),
                              (exp((g(()), kb)), 
                               exp((g(()), kr))
@@ -72,7 +72,7 @@ protocol realDHKE =
     new Recv-Alice-Bob : msg in 
     new Recv-Bob-Alice : msg in
     ( `` begin new
-     ( SecretKey-Alice ::= samp unif_key (())
+     ( SecretKey-Alice ::= samp unif_key
      )
      ||
      (Send-Alice-Bob ::= 
@@ -80,7 +80,7 @@ protocol realDHKE =
         return exp ( (g (()), ka) )
      )
      ||
-     (SecretKey-Bob ::= samp unif_key (())
+     (SecretKey-Bob ::= samp unif_key
      )
      ||
      (Send-Bob-Alice ::= 
@@ -131,7 +131,7 @@ protocol idealPlusSimDHKE =
     where idealDHKE = (
         new SharedKey : msg in
     (
-     (SharedKey ::= samp unif_msg(())
+     (SharedKey ::= samp unif_msg
      ) 
      ||
      (Key-Alice ::= oka : msg <- read OkKey-AliceAdvId ;
@@ -151,10 +151,10 @@ protocol idealPlusSimDHKE =
     new PublicKey-Alice : msg in
     new PublicKey-Bob : msg in
     ( 
-     (SecretKey-Alice ::= samp unif_key(())
+     (SecretKey-Alice ::= samp unif_key
      )
      ||
-     (SecretKey-Bob ::= samp unif_key(())
+     (SecretKey-Bob ::= samp unif_key
      )
      ||
      (PublicKey-Alice ::= 
@@ -213,7 +213,7 @@ protocol realOTP =
     new Send : msg in
     new Recv : msg in
     ( `` begin new
-     ( SecretKey-Alice ::= samp unif_key (())
+     ( SecretKey-Alice ::= samp unif_key
      )
      ||
      (Send-Alice-Bob ::= 
@@ -221,7 +221,7 @@ protocol realOTP =
         return exp ( (g (()), ka) )
      )
      ||
-     ( SecretKey-Bob ::= samp unif_key (())
+     ( SecretKey-Bob ::= samp unif_key
      )
      ||
      (Send-Bob-Alice ::= 
@@ -310,7 +310,7 @@ protocol realOTP =
      (LeakCtxtNetAdv ::= 
         lr : unit <- read LeakMsgRcvdIdAdv ;
         oka : msg <- read OkKey-AliceAdvId ;
-        samp unif_msg (())                           
+        samp unif_msg                         
      )
      ||
      (OkMsgAdvId ::= 
@@ -326,10 +326,10 @@ protocol realOTP =
     new PublicKey-Alice : msg in
     new PublicKey-Bob : msg in
     ( 
-     (SecretKey-Alice ::= samp unif_key (())
+     (SecretKey-Alice ::= samp unif_key
      )
      ||
-     (SecretKey-Bob ::= samp unif_key (())
+     (SecretKey-Bob ::= samp unif_key
      )
      ||
      (PublicKey-Alice ::= 
@@ -463,13 +463,13 @@ extend(
 extend(
 extend currentProtocol with 
 internal channel SecretKey-Bob typed: key
-assigned: samp unif_key(())
+assigned: samp unif_key
 ) with 
 internal channel SecretKey-Alice typed: key
-assigned: samp unif_key(()) 
+assigned: samp unif_key 
 ) with 
 internal channel Key typed: key
-assigned: samp unif_key(()) 
+assigned: samp unif_key
 (
   fold chn Key into chn DDH3 then
   fold chn SecretKey-Bob into chn DDH3 then
